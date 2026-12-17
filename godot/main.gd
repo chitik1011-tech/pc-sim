@@ -265,7 +265,11 @@ func setup_ui():
 	var toggle = Button.new()
 	toggle.text = "TechOS / Сборка"
 	toggle.position = Vector2(18,82)
-	toggle.pressed.connect(func(): view_open = not view_open; panel.visible = view_open; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if view_open else Input.MOUSE_MODE_CAPTURED if not OS.has_feature("mobile") else Input.MOUSE_MODE_VISIBLE)
+	toggle.pressed.connect(func():
+		view_open = not view_open
+		panel.visible = view_open
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if view_open else Input.MOUSE_MODE_CAPTURED if not OS.has_feature("mobile") else Input.MOUSE_MODE_VISIBLE
+	)
 	root.add_child(toggle)
 	joystick.text = "◎"
 	joystick.add_theme_font_size_override("font_size",90)
@@ -294,7 +298,10 @@ func setup_ui():
 		b.text = name
 		b.add_theme_font_size_override("font_size",14)
 		tabs.add_child(b)
-		b.pressed.connect(func(): tab=name; refresh())
+		b.pressed.connect(func():
+			tab=name
+			refresh()
+		)
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(scroll)
@@ -357,7 +364,10 @@ func refresh():
 	if tab == "Сборка":
 		line("VRAM %.0f GB | RAM %.0f GB | %.0f W | %.1f °C | износ %.1f%%" % [st.vram,st.ram,st.wall,r.temp,100-r.health])
 		line("Совместимо" if st.errors.is_empty() else "; ".join(st.errors))
-		slider("Разгон (только в простое)",0.8,1.4,0.05,r.oc,func(v): if r.mode=="idle": r.oc=v)
+		slider("Разгон (только в простое)",0.8,1.4,0.05,r.oc,func(v):
+			if r.mode=="idle":
+				r.oc=v
+		)
 		button("Остановить нагрузку",func(): result(Sim.set_mode(r,"idle"),true))
 		for t in Sim.TYPES:
 			line(types[t])
@@ -369,9 +379,19 @@ func refresh():
 			if Sim.s.inventory[id] <= 0:
 				continue
 			button("Установить "+Sim.items[id].name+" ×"+str(int(Sim.s.inventory[id])),func(): result(Sim.install(r,id),true))
-			button("Взять в руки: "+Sim.items[id].name,func(): pending_part=id; status.text="Наведите на слот "+types[Sim.items[id].type]; panel.visible=false; view_open=false)
+			button("Взять в руки: "+Sim.items[id].name,func():
+				pending_part=id
+				status.text="Наведите на слот "+types[Sim.items[id].type]
+				panel.visible=false
+				view_open=false
+			)
 			button("Продать "+Sim.items[id].name,func(): result(Sim.sell(id)))
-		button("Новый узел · $20",func(): var msg=Sim.add_rig(place); if msg=="": selected=int(Sim.s.rigs[-1].id); result(msg,true))
+		button("Новый узел · $20",func():
+			var msg=Sim.add_rig(place)
+			if msg=="":
+				selected=int(Sim.s.rigs[-1].id)
+			result(msg,true)
+		)
 	elif tab == "Магазин":
 		for p in Sim.catalog:
 			button("%s | %d W | $%d" % [p.name,p.w,p.price],func(): result(Sim.buy(p.id)))
@@ -383,16 +403,30 @@ func refresh():
 		var names = []
 		for m in Sim.models:
 			names.append(m.name)
-		choice("Модель",names,r.model,func(i): if r.mode=="idle": r.model=i; refresh())
-		choice("Квантизация",["Q4","Q8","FP16"],[4,8,16].find(int(r.quant)),func(i): if r.mode=="idle": r.quant=[4,8,16][i]; refresh())
+		choice("Модель",names,r.model,func(i):
+			if r.mode=="idle":
+				r.model=i
+			refresh()
+		)
+		choice("Квантизация",["Q4","Q8","FP16"],[4,8,16].find(int(r.quant)),func(i):
+			if r.mode=="idle":
+				r.quant=[4,8,16][i]
+			refresh()
+		)
 		var brands = ["honest","own","gpt","claude"]
-		choice("Бренд (игровой)",["Честный","Свой","GPT","Claude"],brands.find(r.brand),func(i): r.brand=brands[i]; Sim.save_game())
+		choice("Бренд (игровой)",["Честный","Свой","GPT","Claude"],brands.find(r.brand),func(i):
+			r.brand=brands[i]
+			Sim.save_game()
+		)
 		line("Модель: %.1f GB | offload %.1f GB | %.2f tok/s | %s" % [a.need,a.offload,a.speed,"Готова" if a.ok else "Не готова"])
 		button("Тестовый запрос",func(): status.text="Игровая оценка: %.2f tok/s" % a.speed if r.mode in ["ai","service"] else "Запустите ИИ")
 	elif tab == "Бизнес":
 		line("Сотрудники %d | доход $%.2f | зарплаты $%.2f | штрафы $%.2f" % [Sim.s.staff,Sim.s.ledger.income,Sim.s.ledger.wages,Sim.s.ledger.penalty])
 		button("Нанять $100",hire)
-		button("Уволить",func(): Sim.s.staff=max(0,Sim.s.staff-1); result(""))
+		button("Уволить",func():
+			Sim.s.staff=max(0,Sim.s.staff-1)
+			result("")
+		)
 		button("Разовый заказ $45 / час",job)
 		for i in range(Sim.places.size()):
 			var p = Sim.places[i]
@@ -400,7 +434,13 @@ func refresh():
 			if i in Sim.s.owned:
 				button("Войти: "+label,func(): enter_place(i))
 			else:
-				button("Открыть $%d: %s" % [p.price,label],func(): var msg=Sim.unlock(i); if msg=="": enter_place(i); else: result(msg))
+				button("Открыть $%d: %s" % [p.price,label],func():
+					var msg=Sim.unlock(i)
+					if msg=="":
+						enter_place(i)
+					else:
+						result(msg)
+				)
 	elif tab == "Биржа":
 		line("TECH $%.2f | Кошелёк %.5f | комиссия 1%%" % [Sim.s.rate,Sim.s.coin])
 		var amount = SpinBox.new()
@@ -414,11 +454,26 @@ func refresh():
 		button("Продать всё",func(): result(Sim.trade(-Sim.s.coin)))
 	elif tab == "TechOS":
 		line("TechOS • автономный рабочий стол")
-		button("Новости TechNet",func(): term.append("TECH $%.2f | Репутация %d" % [Sim.s.rate,Sim.s.reputation]); refresh())
-		button("Бенчмарк",func(): term.append("Score: "+str(st.score)); refresh())
-		button("Тест игры (FPS)",func(): term.append("FPS: "+str(round(st.score/300))); refresh())
-		button("Магазин",func(): tab="Магазин"; refresh())
-		button("Биржа",func(): tab="Биржа"; refresh())
+		button("Новости TechNet",func():
+			term.append("TECH $%.2f | Репутация %d" % [Sim.s.rate,Sim.s.reputation])
+			refresh()
+		)
+		button("Бенчмарк",func():
+			term.append("Score: "+str(st.score))
+			refresh()
+		)
+		button("Тест игры (FPS)",func():
+			term.append("FPS: "+str(round(st.score/300)))
+			refresh()
+		)
+		button("Магазин",func():
+			tab="Магазин"
+			refresh()
+		)
+		button("Биржа",func():
+			tab="Биржа"
+			refresh()
+		)
 		line("Терминал")
 		line("\n".join(term.slice(max(0,term.size()-10))))
 		var cmd = LineEdit.new()
@@ -428,15 +483,33 @@ func refresh():
 		button("Выполнить",func(): run_command(cmd.text))
 		line("Файлы")
 		for n in Sim.s.files:
-			button(n,func(): term.append(n+": "+str(Sim.s.files[n])); refresh())
+			button(n,func():
+				term.append(n+": "+str(Sim.s.files[n]))
+				refresh()
+			)
 		line("Журнал: "+" | ".join(Sim.s.logs.slice(0,5)))
 	else:
-		choice("Качество",["Эко","Среднее","Высокое"],quality,func(i): quality=i; apply_settings())
-		choice("FPS",["30","45","60","90","120"],[30,45,60,90,120].find(fps),func(i): fps=[30,45,60,90,120][i]; apply_settings())
-		slider("Масштаб 3D-разрешения",0.5,1.0,0.05,resolution,func(v): resolution=v; apply_settings())
-		slider("Чувствительность",0.001,0.009,0.001,sensitivity,func(v): sensitivity=v; apply_settings())
+		choice("Качество",["Эко","Среднее","Высокое"],quality,func(i):
+			quality=i
+			apply_settings()
+		)
+		choice("FPS",["30","45","60","90","120"],[30,45,60,90,120].find(fps),func(i):
+			fps=[30,45,60,90,120][i]
+			apply_settings()
+		)
+		slider("Масштаб 3D-разрешения",0.5,1.0,0.05,resolution,func(v):
+			resolution=v
+			apply_settings()
+		)
+		slider("Чувствительность",0.001,0.009,0.001,sensitivity,func(v):
+			sensitivity=v
+			apply_settings()
+		)
 		line("Рендерер: "+RenderingServer.get_current_rendering_method()+" • Compatibility доступен отдельным APK.")
-		button("Пауза / продолжить",func(): paused=not paused; status.text="Пауза" if paused else "Продолжено")
+		button("Пауза / продолжить",func():
+			paused=not paused
+			status.text="Пауза" if paused else "Продолжено"
+		)
 		button("Сохранить",func(): status.text="Сохранено" if Sim.save_game() else "Ошибка сохранения")
 
 func hire():
