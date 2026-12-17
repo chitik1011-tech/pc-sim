@@ -1,0 +1,408 @@
+{
+  "catalog": [
+    {
+      "type": "cpu",
+      "id": "r5",
+      "name": "Ryzen 5 5600",
+      "price": 95,
+      "w": 65,
+      "spec": [
+        "AM4",
+        6,
+        1
+      ]
+    },
+    {
+      "type": "cpu",
+      "id": "r7",
+      "name": "Ryzen 7 9800X3D",
+      "price": 470,
+      "w": 120,
+      "spec": [
+        "AM5",
+        8,
+        2
+      ]
+    },
+    {
+      "type": "cpu",
+      "id": "i5",
+      "name": "Core i5-12400F",
+      "price": 125,
+      "w": 65,
+      "spec": [
+        "LGA1700",
+        6,
+        1.1
+      ]
+    },
+    {
+      "type": "cpu",
+      "id": "i9",
+      "name": "Core i9-14900K",
+      "price": 510,
+      "w": 253,
+      "spec": [
+        "LGA1700",
+        24,
+        2.4
+      ]
+    },
+    {
+      "type": "cpu",
+      "id": "epyc",
+      "name": "EPYC 9654",
+      "price": 4200,
+      "w": 360,
+      "spec": [
+        "SP5",
+        96,
+        7
+      ]
+    },
+    {
+      "type": "board",
+      "id": "b450",
+      "name": "B450 AM4",
+      "price": 80,
+      "w": 25,
+      "spec": [
+        "AM4",
+        "DDR4",
+        1
+      ]
+    },
+    {
+      "type": "board",
+      "id": "b650",
+      "name": "B650 AM5",
+      "price": 170,
+      "w": 30,
+      "spec": [
+        "AM5",
+        "DDR5",
+        2
+      ]
+    },
+    {
+      "type": "board",
+      "id": "b760",
+      "name": "B760 LGA1700",
+      "price": 140,
+      "w": 30,
+      "spec": [
+        "LGA1700",
+        "DDR5",
+        2
+      ]
+    },
+    {
+      "type": "board",
+      "id": "sp5",
+      "name": "SP5 Server",
+      "price": 950,
+      "w": 65,
+      "spec": [
+        "SP5",
+        "DDR5",
+        4
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "1660",
+      "name": "GeForce GTX 1660",
+      "price": 110,
+      "w": 120,
+      "spec": [
+        6,
+        192,
+        25,
+        240
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "4060",
+      "name": "GeForce RTX 4060",
+      "price": 280,
+      "w": 115,
+      "spec": [
+        8,
+        272,
+        35,
+        700
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "5090",
+      "name": "GeForce RTX 5090",
+      "price": 2200,
+      "w": 575,
+      "spec": [
+        32,
+        1792,
+        125,
+        3500
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "7900",
+      "name": "Radeon RX 7900 XTX",
+      "price": 800,
+      "w": 355,
+      "spec": [
+        24,
+        960,
+        90,
+        1800
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "a770",
+      "name": "Intel Arc A770",
+      "price": 260,
+      "w": 225,
+      "spec": [
+        16,
+        560,
+        40,
+        620
+      ]
+    },
+    {
+      "type": "gpu",
+      "id": "h100",
+      "name": "NVIDIA H100 PCIe",
+      "price": 22000,
+      "w": 350,
+      "spec": [
+        80,
+        2000,
+        110,
+        5500
+      ]
+    },
+    {
+      "type": "ram",
+      "id": "d4",
+      "name": "DDR4 16 GB",
+      "price": 35,
+      "w": 6,
+      "spec": [
+        "DDR4",
+        16
+      ]
+    },
+    {
+      "type": "ram",
+      "id": "d5",
+      "name": "DDR5 32 GB",
+      "price": 85,
+      "w": 9,
+      "spec": [
+        "DDR5",
+        32
+      ]
+    },
+    {
+      "type": "ram",
+      "id": "d5128",
+      "name": "DDR5 128 GB",
+      "price": 390,
+      "w": 24,
+      "spec": [
+        "DDR5",
+        128
+      ]
+    },
+    {
+      "type": "psu",
+      "id": "p450",
+      "name": "450 W Bronze",
+      "price": 45,
+      "w": 0,
+      "spec": [
+        450,
+        0.85
+      ]
+    },
+    {
+      "type": "psu",
+      "id": "p850",
+      "name": "850 W Gold",
+      "price": 105,
+      "w": 0,
+      "spec": [
+        850,
+        0.9
+      ]
+    },
+    {
+      "type": "psu",
+      "id": "p1600",
+      "name": "1600 W Platinum",
+      "price": 290,
+      "w": 0,
+      "spec": [
+        1600,
+        0.94
+      ]
+    },
+    {
+      "type": "psu",
+      "id": "p3000",
+      "name": "3000 W Server",
+      "price": 850,
+      "w": 0,
+      "spec": [
+        3000,
+        0.95
+      ]
+    },
+    {
+      "type": "cool",
+      "id": "air",
+      "name": "Башенный кулер",
+      "price": 35,
+      "w": 4,
+      "spec": [
+        125
+      ]
+    },
+    {
+      "type": "cool",
+      "id": "aio",
+      "name": "СЖО 360",
+      "price": 125,
+      "w": 12,
+      "spec": [
+        300
+      ]
+    },
+    {
+      "type": "cool",
+      "id": "servercool",
+      "name": "Серверное охлаждение",
+      "price": 550,
+      "w": 45,
+      "spec": [
+        800
+      ]
+    },
+    {
+      "type": "disk",
+      "id": "ssd",
+      "name": "SSD 512 GB",
+      "price": 35,
+      "w": 4,
+      "spec": [
+        512
+      ]
+    },
+    {
+      "type": "disk",
+      "id": "nvme",
+      "name": "NVMe 4 TB",
+      "price": 240,
+      "w": 8,
+      "spec": [
+        4096
+      ]
+    },
+    {
+      "type": "case",
+      "id": "tower",
+      "name": "ATX корпус",
+      "price": 55,
+      "w": 5,
+      "spec": [
+        2
+      ]
+    },
+    {
+      "type": "case",
+      "id": "rack",
+      "name": "4U Rack",
+      "price": 350,
+      "w": 18,
+      "spec": [
+        4
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "DeepSeek-R1-Distill-Qwen 7B",
+      "b": 7,
+      "min": 8
+    },
+    {
+      "name": "Qwen2.5 14B",
+      "b": 14,
+      "min": 12
+    },
+    {
+      "name": "Llama 3.3 70B",
+      "b": 70,
+      "min": 48
+    },
+    {
+      "name": "Mistral 7B",
+      "b": 7,
+      "min": 8
+    },
+    {
+      "name": "DeepSeek-R1 671B",
+      "b": 671,
+      "min": 400
+    }
+  ],
+  "places": [
+    {
+      "name": "Квартира",
+      "price": 0,
+      "slots": 2,
+      "kw": 2,
+      "rent": 20
+    },
+    {
+      "name": "Гараж",
+      "price": 450,
+      "slots": 6,
+      "kw": 8,
+      "rent": 65
+    },
+    {
+      "name": "Офис",
+      "price": 1800,
+      "slots": 12,
+      "kw": 18,
+      "rent": 180
+    },
+    {
+      "name": "Склад",
+      "price": 6000,
+      "slots": 32,
+      "kw": 65,
+      "rent": 420
+    },
+    {
+      "name": "Серверная",
+      "price": 18000,
+      "slots": 80,
+      "kw": 250,
+      "rent": 1200
+    },
+    {
+      "name": "Дата-центр",
+      "price": 85000,
+      "slots": 300,
+      "kw": 1500,
+      "rent": 6500
+    }
+  ]
+}
