@@ -1,0 +1,96 @@
+name: Godot Android ARM64
+on:
+  push:
+    branches: [main]
+    paths: ['godot/**', '.github/workflows/godot-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: godot-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Android SDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Install pinned Godot and templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          VERSION=4.4.1
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+          curl -fL --retry 3 "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 755 "/tmp/godot/Godot_v${VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl -fL --retry 3 "$BASE/Godot_v${VERSION}-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/${VERSION}.stable" "$HOME/.config/godot" "$HOME/.android"
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          godot --version
+      - name: Import and smoke test
+        shell: bash
+        run: |
+          set -euxo pipefail
+          godot --headless --path godot --editor --import 2>&1 | tee /tmp/import.log
+          if grep -E 'SCRIPT ERROR|Parse Error' /tmp/import.log; then exit 1; fi
+          timeout 45 godot --headless --path godot -- --smoke 2>&1 | tee /tmp/smoke.log
+          grep -q PC_EMPIRE_SMOKE_OK /tmp/smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error' /tmp/smoke.log; then exit 1; fi
+      - name: Export mobile and compatibility APK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p dist
+          godot --headless --path godot --export-debug "Android ARM64" "$PWD/dist/pc-empire-arm64.apk"
+          sed -i 's/rendering_method="mobile"/rendering_method="gl_compatibility"/;s/rendering_method.mobile="mobile"/rendering_method.mobile="gl_compatibility"/;s/"4.4","Mobile"/"4.4","GL Compatibility"/' godot/project.godot
+          godot --headless --path godot --export-debug "Android ARM64" "$PWD/dist/pc-empire-compat-arm64.apk"
+      - name: Verify APK signatures and native architecture
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for apk in dist/*.apk; do
+            test -s "$apk"
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+            unzip -Z1 "$apk" > /tmp/apk-files.txt
+            grep -q '^lib/arm64-v8a/libgodot_android.so$' /tmp/apk-files.txt
+            if grep -E '^lib/(armeabi-v7a|x86|x86_64)/' /tmp/apk-files.txt; then exit 1; fi
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-empire-android-arm64
+          path: dist/*
+          if-no-files-found: error
+      - name: Publish verified debug-signed APKs
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euxo pipefail
+          TAG="godot-v0.2.0-${GITHUB_SHA:0:7}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "PC Empire Godot 0.2.0 (${GITHUB_SHA:0:7})" --notes "ARM64 prototype. Mobile (Vulkan) and Compatibility (OpenGL) variants. Debug signed; not a Play Store release. APK signatures and ARM64 contents verified by CI."
+          fi
