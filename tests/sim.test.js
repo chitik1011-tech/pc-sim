@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCore} from '../sim.js';
+const C=createCore();
+test('starter computer boots and can mine',()=>{const s=C.fresh(),r=s.rigs[0];assert.deepEqual(C.stats(r).errors,[]);C.setMode(s,r,'mining');C.tick(s,()=>.5);assert.ok(s.coin>0);assert.ok(s.ledger.power>0)});
+test('incompatible CPU and insufficient PSU prevent starting',()=>{const s=C.fresh(),r=s.rigs[0];C.buy(s,'i5');C.install(s,r,'i5');assert.throws(()=>C.setMode(s,r,'render'),/сокет/);C.buy(s,'r5');C.install(s,r,'r5');r.oc=1.4;r.parts.gpu=['5090'];assert.throws(()=>C.setMode(s,r,'mining'),/БП/)});
+test('AI offload and model size affect feasibility',()=>{const s=C.fresh(),r=s.rigs[0];assert.ok(C.ai(r).ok);r.model=4;assert.equal(C.ai(r).ok,false);assert.throws(()=>C.setMode(s,r,'service'))});
+test('service creates clients and income and audit costs money',()=>{const s=C.fresh(),r=s.rigs[0];C.setMode(s,r,'service');for(let i=0;i<24;i++)C.tick(s,()=>.5);assert.ok(s.ledger.income>0);assert.ok(r.clients>0);r.brand='gpt';C.tick(s,()=>0);assert.ok(s.ledger.penalty>0);assert.equal(r.brand,'honest');assert.equal(s.reputation,45)});
+test('inventory conserves parts and trade charges fees',()=>{const s=C.fresh(),r=s.rigs[0];C.buy(s,'4060');C.install(s,r,'4060');assert.equal(s.inventory['4060'],0);C.remove(s,r,'gpu',1);assert.equal(s.inventory['4060'],1);const before=s.cash;C.trade(s,1);C.trade(s,-1);assert.ok(s.cash<before);assert.equal(s.coin,0)});
+test('locations enforce capacity and charge rent',()=>{const s=C.fresh();C.addRig(s,0);assert.throws(()=>C.addRig(s,0));assert.throws(()=>C.addRig(s,1));C.unlock(s,1);C.addRig(s,1);for(let i=0;i<24;i++)C.tick(s,()=>.5);assert.ok(s.ledger.rent>0);assert.equal(s.day,1)});
